@@ -1,4 +1,4 @@
-/* Captura las pantallas de la plantilla para el README.
+﻿/* Captura las pantallas de la plantilla para el README.
    Uso: node scripts/capturas.cjs [url]                                  */
 const path = require('path');
 const fs = require('fs');
@@ -22,7 +22,7 @@ const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, '..');
 const ASSETS = path.join(ROOT, 'assets');
-const BASE = process.argv[2] || 'https://personal-site-sdkdll.vercel.app';
+const BASE = process.argv[2] || 'https://sdk-dll.pages.dev';
 
 const SHOTS = [
   { name: 'preview.png', path: '/', width: 1200, height: 760, full: false },
@@ -48,3 +48,4 @@ const SHOTS = [
   await browser.close();
   console.log(`\n  capturas listas en ${ASSETS}\n`);
 })();
+

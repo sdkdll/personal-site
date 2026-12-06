@@ -1,12 +1,20 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>404 | your.name</title>
-  <meta name="description" content="This page does not exist. Go back to the home page to see the live Discord presence, the bio and the music list.">
+  <title>404 - Page not found | sdk.dll</title>
+  <meta name="description" content="This page does not exist on sdk-dll.pages.dev.">
   <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#0a0a0d">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="canonical" href="https://sdk-dll.pages.dev/404">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="sdk.dll">
+  <meta property="og:title" content="404 - Page not found">
+  <meta property="og:description" content="This page does not exist.">
+  <meta property="og:url" content="https://sdk-dll.pages.dev/404">
+  <meta property="og:image" content="https://sdk-dll.pages.dev/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -14,34 +22,31 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
-  <canvas id="bg"></canvas>
-
+  <canvas id="canvas-bg" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
   <nav class="nav">
-    <a href="/" class="brand">🌧 your.name</a>
+    <a href="/" class="brand">sdk.dll</a>
     <ul class="nav-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/bio.html">Bio</a></li>
-      <li><a href="/music.html">Music</a></li>
-      <li><a href="https://github.com/your-username">Links</a></li>
+      <li><a href="/bio">Bio</a></li>
+      <li><a href="https://github.com/sdkdll" target="_blank" rel="noopener noreferrer">Tools</a></li>
     </ul>
   </nav>
-
-  <main class="page">
+  <main class="page" id="main">
     <section class="hero">
-      <span class="eyebrow">404</span>
-      <h1 class="name title-sm">Not found</h1>
-      <p class="tagline">This page doesn't exist. Probably never did.</p>
+      <p class="eyebrow">404</p>
+      <h1 class="name">Page not found.</h1>
+      <p class="subtitle">This page doesn't exist. Probably never did.</p>
       <div class="hero-actions">
         <a href="/" class="btn primary">Back home</a>
       </div>
     </section>
   </main>
-
   <footer>
-    <span>made with too much coffee</span>
+    <span>reverse engineering • hardware</span>
+    <span class="footer-sep" aria-hidden="true">/</span>
+    <b>sdk.dll</b>
   </footer>
-
   <script src="/js/main.js"></script>
 </body>
 </html>
