@@ -1,4 +1,4 @@
-# sdk.dll — https://sdk-dll.pages.dev
+# your.name — {{SITE_URL}}
 #
 # Todo el sitio es publico: no hay paginas privadas ni areas de login.
 # Los buscadores y los asistentes de IA pueden leerlo entero.

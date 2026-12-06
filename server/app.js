@@ -1,4 +1,4 @@
-﻿// Express API. Serves static files and exposes the presence endpoint.
+// Express API. Serves the static files and expose the presence endpoint.
 
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 
@@ -36,8 +36,6 @@ app.use(
         fontSrc: ["'self'"],
         manifestSrc: ["'self'"],
         workerSrc: ["'self'"],
-        mediaSrc: ["'none'"],
-        frameSrc: ["'none'"],
         upgradeInsecureRequests: IS_PROD ? [] : null
       }
     },
@@ -50,6 +48,7 @@ app.use(
 app.use(compression());
 app.use(express.json({ limit: '8kb' }));
 
+// Only the methods the site actually uses.
 app.use((req, res, next) => {
   const allowed = ['GET', 'HEAD', 'OPTIONS'];
   if (!allowed.includes(req.method)) {
@@ -59,20 +58,35 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false }));
+app.use(
+  rateLimit({
+    windowMs: 60 * 1000,
+    max: 120,
+    standardHeaders: true,
+    legacyHeaders: false
+  })
+);
 
+// Keep internal paths out of the static handler.
 const PRIVATE = ['/server', '/node_modules', '/scripts', '/.git'];
+
 app.use((req, res, next) => {
   const url = req.path.toLowerCase();
+
   if (PRIVATE.some((p) => url === p || url.startsWith(p + '/'))) {
     return res.status(404).json({ error: 'Not found' });
   }
+
+  // Only the presence endpoint is public.
   if (url.startsWith('/api') && url !== '/api/profile') {
     return res.status(404).json({ error: 'Not found' });
   }
+
   next();
 });
 
+// Only these directories are served as static files. Everything else in
+// the project root (LICENSE, package.json, .env, server/) stays private.
 const staticOptions = {
   dotfiles: 'ignore',
   index: false,
@@ -84,6 +98,7 @@ for (const dir of ['css', 'js', 'assets']) {
   app.use(`/${dir}`, express.static(path.join(ROOT, dir), staticOptions));
 }
 
+// HTML pages live in the project root.
 app.get('/', (req, res) => {
   res.setHeader('Cache-Control', IS_PROD ? 'public, max-age=0, must-revalidate' : 'no-store');
   res.sendFile(path.join(ROOT, 'index.html'));
@@ -92,62 +107,24 @@ app.get('/', (req, res) => {
 app.get('/:page', (req, res, next) => {
   const name = req.params.page;
   if (!name.endsWith('.html')) return next();
+
   const file = path.join(ROOT, name);
   if (!file.startsWith(ROOT) || !fs.existsSync(file)) return next();
+
   res.setHeader('Cache-Control', IS_PROD ? 'public, max-age=0, must-revalidate' : 'no-store');
   res.sendFile(file);
 });
-
-function lanyardAvatarUrl(user) {
-  if (!user) return null;
-  if (!user.avatar) return `https://cdn.discordapp.com/embed/avatars/${Number(user.discriminator || 0) % 5}.png`;
-  const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
-  return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}`;
-}
-
-function normalise(payload) {
-  const d = payload && payload.data;
-  if (!d) return null;
-  const user = d.discord_user || {};
-  const activities = d.activities || [];
-  const custom = activities.find((a) => a.type === 4 || a.id === 'custom');
-  const main = activities.find((a) => a.type !== 4 && a.id !== 'custom');
-
-  let activity = null;
-  if (main) {
-    activity = {
-      type: main.type,
-      name: main.name || null,
-      state: main.state || null,
-      details: main.details || null
-    };
-  }
-
-  return {
-    status: d.discord_status || 'offline',
-    customStatus: custom ? (custom.state || custom.name || null) : null,
-    activity,
-    kv: d.kv || {},
-    profile: {
-      userId: user.id || '',
-      username: user.username || '',
-      globalName: user.global_name || user.display_name || user.username || '',
-      discriminator: user.discriminator || '0',
-      avatar: user.avatar || null,
-      avatarUrl: lanyardAvatarUrl(user)
-    },
-    updatedAt: Date.now()
-  };
-}
 
 let cache = { data: null, at: 0 };
 
 app.get('/api/profile', async (req, res) => {
   const now = Date.now();
+
   if (now - cache.at > 5000) {
     try {
       const userId = process.env.LANYARD_USER_ID;
       if (!userId) throw new Error('LANYARD_USER_ID is not set');
+
       const res2 = await fetch(`${LANYARD_URL}/${encodeURIComponent(userId)}`, {
         headers: { Accept: 'application/json' }
       });
@@ -158,9 +135,39 @@ app.get('/api/profile', async (req, res) => {
       cache = { data: null, at: now };
     }
   }
+
   res.set('Cache-Control', 'no-store');
-  res.json(cache.data || { profile: null, status: 'offline', activity: null, customStatus: null, kv: {} });
+  res.json(cache.data || { user: null, status: 'offline', activity: null });
 });
+
+// Turns the Lanyard payload into the shape the front end expects.
+function normalise(payload) {
+  const data = payload && payload.data;
+  if (!data) return null;
+
+  const user = data.discord_user || {};
+  const activities = data.activities || [];
+  const main = activities.find((a) => a.type !== 4 && a.id !== 'custom');
+  const custom = activities.find((a) => a.type === 4 || a.id === 'custom');
+
+  let activity = null;
+  if (main) {
+    activity = main.name;
+    if (main.state) activity += ` ${main.state}`;
+  }
+  if (!activity && custom) activity = custom.state;
+
+  return {
+    user: {
+      id: user.id,
+      username: user.username,
+      display_name: user.global_name || user.display_name || user.username,
+      avatar: user.avatar
+    },
+    status: data.discord_status || 'offline',
+    activity
+  };
+}
 
 app.get('/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -168,13 +175,16 @@ app.get('/health', (req, res) => {
 });
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+
 app.use((err, req, res, next) => {
   console.error(err.message);
   res.status(500).json({ error: 'Internal server error' });
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`listening on http://localhost:${PORT}`));
+  app.listen(PORT, () => {
+    console.log(`listening on http://localhost:${PORT}`);
+  });
 }
 
 module.exports = app;

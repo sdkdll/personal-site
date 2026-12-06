@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    sdk.dll — Auditoria del sitio
    Comprueba de forma automatica las señales de "sitio vibecodeado"
    y los requisitos basicos de calidad (SEO, a11y, seguridad).
@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
 const SRC = ROOT;
 
-const PAGES = ['index.html', 'bio.html', '404.html'];
+const PAGES = ['index.html', 'bio.html', 'music.html', '404.html'];
 
 const results = [];
 const add = (ok, label, detail) => results.push({ ok, label, detail: detail || '' });
@@ -28,10 +28,10 @@ const html = {};
 for (const p of PAGES) html[p] = read(p) || '';
 
 /* La home es un panel de presencia: el texto largo vive en la bio.
-   Bio must bring full content in HTML. */
-const MIN_TEXT = { 'index.html': 200, 'bio.html': 350 };
+   Bio y musica si deben traer el contenido completo en el HTML. */
+const MIN_TEXT = { 'index.html': 250, 'bio.html': 400, 'music.html': 250 };
 
-for (const p of ['index.html', 'bio.html']) {
+for (const p of ['index.html', 'bio.html', 'music.html']) {
   const h = html[p];
   const text = h
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
@@ -45,6 +45,9 @@ for (const p of ['index.html', 'bio.html']) {
 const bioParas = (html['bio.html'].match(/<p data-i18n="(bio\.p\d|about\.p\d)">([^<]{20,})/g) || []).length;
 add(bioParas >= 3, 'Bio con los párrafos en el HTML', `${bioParas}`);
 
+const songRows = (html['music.html'].match(/class="(song-row|track)"/g) || []).length;
+add(songRows >= 3, 'Lista de canciones en el HTML', `${songRows}`);
+
 /* ---------- 2. Títulos y descripciones únicos ---------- */
 const titles = PAGES.map((p) => (html[p].match(/<title>([^<]*)<\/title>/) || [])[1]);
 add(new Set(titles).size === titles.length, 'Títulos únicos por página', titles.map((t) => (t || '').slice(0, 26)).join(' | '));
@@ -54,7 +57,7 @@ add(descs.every((d) => d && d.length > 50 && d.length < 175), 'Meta description 
   descs.map((d) => (d || '').length).join(' / ') + ' caracteres');
 
 /* ---------- 3. Canonical, OG, JSON-LD ---------- */
-for (const p of ['index.html', 'bio.html']) {
+for (const p of ['index.html', 'bio.html', 'music.html']) {
   const h = html[p];
   add(/<link rel="canonical" href="https?:\/\/[^"]+"/.test(h), `Canonical en ${p}`);
   add(/property="og:title"/.test(h) && /property="og:image"/.test(h) && /property="og:url"/.test(h), `Open Graph completo en ${p}`);
@@ -75,7 +78,7 @@ for (const p of ['index.html', 'bio.html']) {
 }
 
 /* ---------- 4. Encabezados ---------- */
-for (const p of ['index.html', 'bio.html']) {
+for (const p of ['index.html', 'bio.html', 'music.html']) {
   const h = html[p];
   const h1s = (h.match(/<h1[\s>]/g) || []).length;
   add(h1s === 1, `Un solo <h1> en ${p}`, `${h1s}`);
@@ -253,5 +256,3 @@ for (const r of results) {
 console.log(`\n  ${ok}/${results.length} comprobaciones correctas${bad ? `, ${bad} pendientes` : ''}\n`);
 
 process.exit(bad ? 1 : 0);
-
-

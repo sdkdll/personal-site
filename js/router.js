@@ -1,7 +1,7 @@
-﻿/* ============================================================
+/* ============================================================
    sdk.dll — Navegacion sin recargar
    Cambia de pagina sin recargar el documento. Asi el reproductor
-   la navegación es instantánea y
+   sigue sonando (el iframe de YouTube nunca se destruye) y la
    navegacion es instantanea.
 
    Reglas:
@@ -158,12 +158,10 @@
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
 
-    const routes = { '1': '/', '2': '/bio' };
+    const routes = { '1': '/', '2': '/bio', '3': '/music' };
     const path = routes[e.key];
     if (!path) return;
     if (cleanPath(location.pathname) === path) return;
     go(new URL(path, location.origin), true);
   });
 })();
-
-
