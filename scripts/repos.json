@@ -2,11 +2,11 @@
   {
     "name": "personal-site",
     "html_url": "https://github.com/sdkdll/personal-site",
-    "description": "Personal site: plain HTML, CSS and JavaScript, four languages and a live Discord presence line.",
+    "description": "Sitio personal: HTML, CSS y JavaScript sin framework, cuatro idiomas y presencia en vivo de Discord.",
     "language": "JavaScript",
-    "stargazers_count": 1,
-    "pushed_at": "2026-12-06T04:18:16Z",
-    "updated_at": "2026-12-13T04:03:47Z",
+    "stargazers_count": 0,
+    "pushed_at": "2026-12-13T05:31:43Z",
+    "updated_at": "2026-12-13T05:32:13Z",
     "fork": false,
     "private": false
   },
