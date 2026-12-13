@@ -1,0 +1,39 @@
+# sdk.dll
+
+> Personal site of Santiago. Reverse engineering, systems, old hardware and
+> archiving. Static HTML, CSS and JavaScript: no framework, no bundler, no
+> tracking. Four languages (Spanish, English, Portuguese, French) and a live
+> Discord presence line.
+
+## Pages
+
+- [Home]({{SITE_URL}}/): One statement, a live presence line (Discord status
+  and current activity) and an index.
+- [Bio]({{SITE_URL}}/bio): Who I am, what I work on, tools and links.
+- [Projects]({{SITE_URL}}/proyectos): Public repositories from
+  github.com/sdkdll, generated from the GitHub API at build time.
+
+## About
+
+- Name: Santiago
+- Handle: sdk.dll
+- Programming, systems, reverse engineering, hardware, PC building, archiving.
+- Builds PCs out of old parts and keeps physical backups of what matters.
+- Listens to music almost all day; it is how he works.
+
+## Links
+
+- GitHub: https://github.com/sdkdll
+- Discord: https://discord.com/users/502167514474610698
+- X: https://twitter.com/sdk_dll
+- Instagram: https://instagram.com/sdk.dll
+
+## Technical notes
+
+- Every page is plain server-rendered HTML. View source contains the full text.
+- Presence data comes from the public, read-only Lanyard API through a small
+  cached endpoint (`/api/profile`).
+- The project list is written into the HTML at build time; there is no
+  client-side call to GitHub.
+- Structured data (JSON-LD) describes the person, the site and the projects.
+- Deployed on Cloudflare Pages, with a Vercel mirror as backup.

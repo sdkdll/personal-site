@@ -1,0 +1,24 @@
+[
+  {
+    "name": "personal-site",
+    "html_url": "https://github.com/sdkdll/personal-site",
+    "description": "Personal site: plain HTML, CSS and JavaScript, four languages and a live Discord presence line.",
+    "language": "JavaScript",
+    "stargazers_count": 1,
+    "pushed_at": "2026-12-06T04:18:16Z",
+    "updated_at": "2026-12-13T04:03:47Z",
+    "fork": false,
+    "private": false
+  },
+  {
+    "name": "dotfiles-manager",
+    "html_url": "https://github.com/sdkdll/dotfiles-manager",
+    "description": "Multi-profile dotfiles manager in Rust with a GTK4/libadwaita GUI. Same on-disk format as the original Bash version.",
+    "language": "Rust",
+    "stargazers_count": 1,
+    "pushed_at": "2026-12-05T03:25:17Z",
+    "updated_at": "2026-12-05T04:15:03Z",
+    "fork": false,
+    "private": false
+  }
+]

@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Salida del build (se genera con `npm run build`)
+public/
+
+# Secretos - nunca subir
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Datos de presencia / estado
+data/
+
+# Hosting y herramientas locales
+.vercel/
+.wrangler/
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Tests
+test-results/
+playwright-report/
+
+# Tablero de referencias (imagenes externas)
+referencias/

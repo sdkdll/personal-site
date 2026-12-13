@@ -1,0 +1,28 @@
+# Secretos - nunca subir
+.env
+.env.*
+*.pem
+*.key
+server/.env
+
+# Dependencias (Vercel las instala)
+node_modules
+**/node_modules
+
+# Documentacion (no se sirve)
+README.md
+SECURITY.md
+
+# Sistema / editores
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Local
+public
+.wrangler
+referencias
+data
